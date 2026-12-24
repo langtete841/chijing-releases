@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="games.chijing.autumn.recovery51" android:versionCode="59" android:versionName="2.1.59">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <!-- 联机第一版：WebSocket 需要网络权限 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:label="驰境 59 发行版" android:icon="@mipmap/chijing" android:allowBackup="false"
+        android:hardwareAccelerated="true" android:usesCleartextTraffic="true"
+        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <activity android:name="games.chijing.autumn.offline.DriveActivity" android:exported="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

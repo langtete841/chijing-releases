@@ -1,0 +1,581 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="description" content="驾驶三款超跑探索秋谷、海岸、山城与雪岭，挑战四条环线与 60 秒冲刺。"><meta name="theme-color" content="#0a1826"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="preload" as="image" href="intro.webp"><link rel="icon" href="data:,"><title>驰境 2.0 · 环线之旅</title>
+<script>
+/* iPhone 网页不能锁横屏：强制旋转时让游戏逻辑以为已是横屏尺寸 */
+(function(){
+ var real=function(){return[document.documentElement.clientWidth,document.documentElement.clientHeight]};
+ window.__cjForcedLandscape=false;
+ try{
+  Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){var r=real();return window.__cjForcedLandscape?r[1]:r[0]}});
+  Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){var r=real();return window.__cjForcedLandscape?r[0]:r[1]}});
+ }catch(e){}
+})();
+</script>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#15222b url(intro.webp) center/cover;color:white;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+canvas#scene,#car3d,main,#hud,#controls{position:fixed;inset:0;width:100%;height:100%}
+#car3d{pointer-events:none;background:transparent}
+main{background:linear-gradient(90deg,#041624c4,#07111e55 38%,transparent 73%),linear-gradient(0deg,#05142280,transparent 30%);display:flex;align-items:center;padding-left:max(7vw,env(safe-area-inset-left))}
+#logo{position:absolute;left:7vw;top:6vh;display:flex;gap:12px;align-items:center;font-weight:850;font-style:italic;letter-spacing:3px;font-size:clamp(13px,1.2vw,21px)}
+#logo i{width:31px;height:19px;transform:skew(-27deg);background:linear-gradient(90deg,#ff882b 22%,transparent 22% 35%,#ff882b 35% 57%,transparent 57% 70%,#ff882b 70%)}
+section{margin-top:6vh}h1{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:clamp(49px,min(7.1vw,13vh),136px);line-height:1.19;letter-spacing:.05em;margin:1.7vh 0;text-shadow:0 3px 24px #10263242}
+small{font:bold clamp(10px,1.1vw,18px) Arial;letter-spacing:.22em;color:#ffce93;display:flex;gap:12px;align-items:center}small:before{content:"";width:32px;height:2px;background:#ff902a}
+p{font-size:clamp(12px,1.25vw,21px);letter-spacing:.14em;color:#fff;margin:0 0 5vh;font-weight:500}
+button{border:none;font:600 15px system-ui;cursor:pointer;background:#101d2ab0;color:white;border:1px solid #ffffff42;border-radius:100px;min-width:42px;height:42px;padding:0 17px;backdrop-filter:blur(9px)}
+button:active,button.down{background:#ff872a;color:#141b26}
+#start{border:0;border-radius:7px;background:#ff8a32;color:#15181e;font-weight:800;font-size:clamp(16px,1.46vw,22px);height:clamp(48px,7.9vh,74px);padding:0 1.45em;min-width:clamp(178px,16.4vw,290px);display:inline-flex;align-items:center;justify-content:space-between;gap:24px;box-shadow:0 6px 28px #31160040}
+#start:hover{background:#ffb25c}#start b{font:bold italic 1.5em Arial;letter-spacing:-3px}
+#tip{position:absolute;bottom:5vh;font-size:clamp(11px,1vw,16px);color:#fffd;letter-spacing:.07em}
+nav{position:fixed;top:max(env(safe-area-inset-top),4vh);right:max(env(safe-area-inset-right),4vw);display:flex;gap:8px}
+[hidden]{display:none!important}#hud,#controls{pointer-events:none}#controls button{pointer-events:auto;height:clamp(54px,15vh,99px);min-width:clamp(62px,10vw,110px);border-radius:19px;font-size:17px;background:#07131e77}
+#controls button.down{background:#ff9228d9}#controls div{position:absolute;bottom:max(env(safe-area-inset-bottom),5vh);display:flex;gap:10px;align-items:end}#left{left:max(4vw,env(safe-area-inset-left))}#right{right:max(4vw,env(safe-area-inset-right))}
+#controls #gas{height:clamp(76px,22vh,132px);background:#fc852bd9;color:#14181b}#controls #gas.down{background:#ffe1a3}
+#controls #slide{position:absolute;right:calc(51% + 3px);bottom:calc(100% - 3.2vh);height:clamp(37px,10vh,60px);font-size:14px}
+#restart{margin-left:10px}
+@media(max-width:560px){nav{top:108px}}@media(orientation:portrait){main{align-items:flex-start;background:linear-gradient(#08142299,transparent 60%,#08142299)}section{margin-top:16vh}h1{font-size:14vw}#start{position:absolute;bottom:12vh}#controls button{padding:0 9px;min-width:15vw;height:10vh}#controls #gas{height:14vh}nav{gap:5px}nav button{padding:0 10px;font-size:13px}#tip{max-width:87%;bottom:4vh}}
+@media(max-width:560px){nav{top:12px;right:12px}body.running nav{top:78px;left:12px;right:auto}#logo{top:21px}#controls #slide{bottom:11vh}}
+@media(orientation:landscape) and (max-height:520px){nav{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));gap:5px}nav button{height:34px;font-size:12px;padding:0 10px}#tip{bottom:3vh}#controls div{bottom:max(3vh,env(safe-area-inset-bottom))}}
+body.intro main{background:linear-gradient(90deg,#05121699,transparent 67%),linear-gradient(0deg,#05121e94,transparent 24%),url(intro.webp) 54% center/cover}
+body.intro #scene{visibility:hidden}
+body:not(.intro) main{backdrop-filter:blur(7px)}
+#logo{letter-spacing:.21em;color:#fff}
+small{font-weight:700;color:#ffd599}
+h1{font-weight:800;text-shadow:0 3px 25px #040d18ad}
+#start{background:linear-gradient(105deg,#ffb049,#ff7927);box-shadow:0 6px 28px #e957141a;border-radius:4px;transform:skew(-8deg)}
+#start span,#start b{transform:skew(8deg)}
+#start b{font-size:1em;letter-spacing:-4px}
+nav button{font-weight:550;font-size:14px;background:#07111d77;border-color:#fff5}
+#controls button{border:1.5px solid #ffffff80;background:linear-gradient(#1825326e,#050c15af);box-shadow:inset 0 1px 6px #ffffff30;backdrop-filter:none}
+#controls #left button{font:400 44px/1 Arial}
+#controls #gas{background:linear-gradient(#ff9f34df,#ed5916ed);border-color:#ffd3a9;color:#fff;text-shadow:0 1px 5px #93290066}
+#tip{font-weight:500;text-shadow:0 1px 4px #000}
+@media(orientation:portrait){body.intro main{background:linear-gradient(#04101c99,transparent 52%,#06101ad9),url(intro.webp) 72% center/auto 70% no-repeat,#101d27}section{margin-top:13vh}#tip{font-size:11px}}
+@media(max-height:480px) and (orientation:landscape){h1{font-size:12.4vh}p{margin-bottom:4vh}#logo{top:5vh}nav button{font-size:12px}#tip{font-size:10px}#controls button{font-size:15px}#controls #slide{font-size:13px}}
+#pick,#restart{margin-left:14px;border-radius:5px;min-width:95px;height:clamp(43px,7.8vh,68px);background:#0a192598}
+#stages{width:min(640px,94vw);max-height:93dvh;color:#fff;background:#0b1926f2;border:1px solid #ffffff40;backdrop-filter:blur(20px);border-radius:18px;padding:clamp(13px,3vh,32px);overflow:auto;touch-action:pan-y}
+#stages *{touch-action:pan-y}#stages::backdrop{background:#09142488}
+#stages header{display:flex;align-items:center;justify-content:space-between;font-size:21px;font-weight:700}
+#stages div{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:2vh auto}
+#stages div button{height:clamp(40px,12vh,68px);padding:0 13px;text-align:left;border-radius:7px;font-size:16px;background:#ffffff0c}
+#stages div b{color:#ffb84d;font:italic bold 13px Arial;margin-right:6px}
+#stages div small{float:right;font:500 11px/24px Arial;letter-spacing:.04em;color:#c8d9e3}
+#stages small:before{display:none}
+#stages div button:hover{background:#d85b13}
+#stages footer{font-size:12px;color:#ddd;line-height:1.55}
+@media(orientation:portrait){#pick{position:absolute;bottom:12vh;right:7vw;margin:0;height:48px;min-width:0;padding:0 11px}#stages div small{display:none}#stages div button{font-size:14px;padding:0 5px}#stages div b{margin:0}#restart{display:block;margin-left:0}#start{min-width:155px}#logo{top:72px}section{margin-top:16vh}body.running nav{top:73px}}
+@media(max-height:450px){#stages div{margin:5px auto}#stages div button{height:36px}#stages header button{height:32px}}
+@media(orientation:landscape) and (max-height:365px){#stages{padding:8px 14px}#stages div button{height:31px;font-size:14px}#stages footer{font-size:11px;line-height:1.3}}
+@media(orientation:portrait) and (max-width:360px){#start{min-width:0;padding:0 12px}#pick{right:4vw}}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;max-width:87vw;align-items:center}
+.actions button,.actions #start,.actions #pick,.actions #restart{margin:0;position:static;min-width:0;padding:0 clamp(14px,2.1vw,34px);height:clamp(44px,7.1vh,68px);border-radius:6px;justify-content:center;font-size:clamp(14px,1.22vw,20px);font-weight:650;letter-spacing:1px}
+.actions #start{padding:0 clamp(22px,3.4vw,60px)}
+.actions #sprint,.actions #shareResult{background:linear-gradient(125deg,#104157ed,#092737d9);border:1px solid #6ae4ff9c;color:#bbf7ff}
+.actions button:hover,.actions #sprint:hover,.actions #shareResult:hover{background:#d8fcff;color:#05273b}
+#stats{font-size:clamp(14px,1.4vw,21px);margin:-2vh 0 4vh;color:#e6faff;text-shadow:0 1px 4px #001b2c}
+#toast{position:fixed;z-index:20;left:50%;bottom:16%;transform:translateX(-50%);border-radius:50px;padding:10px 22px;font-size:15px;background:#091726e6;color:white;pointer-events:none}
+#controls #left #boost{position:absolute;left:0;bottom:calc(100% + 7px);color:#b3feff;border-color:#84e6f8b3;background:linear-gradient(140deg,#16637fa6,#013149aa);font:700 15px system-ui;height:clamp(38px,10vh,60px)}
+#controls #left #boost:active{background:#79eaff;color:#002f42}
+#controls #left button:not(#boost){line-height:1}
+@media(orientation:portrait){
+ .actions{position:fixed;bottom:max(10vh,calc(env(safe-area-inset-bottom) + 40px));left:6%;width:88%;max-width:none;gap:9px;display:grid;grid-template-columns:1fr 1fr}
+ .actions #start{grid-column:1/-1;height:55px;transform:none}
+ .actions #start span{transform:none}
+ .actions #restart:last-child:nth-child(4){grid-column:1/-1}
+ .actions button{padding:0 10px}
+ .actions button:last-of-type:not([hidden]){grid-column:auto}
+ #logo{top:10vh}section{margin-top:17vh}
+ #stats{max-width:85vw}
+ #tip{bottom:4vh}
+ nav{right:4vw;top:max(12px,env(safe-area-inset-top));gap:4px}
+ nav button{font-size:12px;padding:0 8px;height:36px}
+}
+@media(max-height:465px) and (orientation:landscape){
+ .actions{gap:8px}.actions button,.actions #start,.actions #pick,.actions #restart{height:41px;padding:0 17px}
+ #tip{font-size:12px}
+ nav button{padding:0 9px;font-size:13px}
+}
+#musicBtn{color:#ffe1a9;white-space:nowrap}
+#musicBtn.playing{border-color:#ffbf70;background:#482615bb;color:#ffdc9a}
+@media(max-width:720px){
+ nav{gap:4px;right:8px}
+ nav button{min-width:34px;padding:0 7px;font-size:12px;white-space:nowrap}
+}
+@media(max-width:380px){
+ nav button{min-width:29px;padding:0 5px;font-size:12px}
+ nav{gap:3px;right:5px}
+ body.running nav{left:6px}
+}
+@media(orientation:landscape) and (max-width:850px){
+ nav{gap:4px}nav button{padding:0 8px;font-size:12px}
+}
+button{transition:border-color 120ms ease}
+@media(hover:hover){button:not(:disabled):hover{border-color:#6ee7ff;background-color:#173248}}
+button:not(:disabled):active,button.down{border-color:#ffd28a}
+button:focus-visible{outline:2px solid #6ee7ff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+#quality{display:flex;align-items:center;gap:2px;padding:3px;border-radius:9px}
+#quality span{padding:5px 8px;border-radius:6px;color:#bed3db;font-size:12px;line-height:1.2;white-space:nowrap}
+#quality .selected{background:#6ee7ff;color:#102431;font-weight:700}
+/* 四档画质：流畅 / 均衡（默认）/ 高清 / 极致。窄屏压缩字号，保证四个标签都点得到。 */
+@media(max-width:620px){#quality{gap:1px;padding:2px}#quality span{padding:4px 4px;font-size:10.5px;border-radius:5px}}
+@media(max-width:390px){#quality span{padding:3px 3px;font-size:10px}}
+body{scroll-padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+html,body{min-height:100dvh;overscroll-behavior:none}
+
+#regions{display:flex;gap:6px;margin:14px 0 10px}
+#regions button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:50px;padding:0 4px;font-size:14px;border-radius:8px;background:#182e43}
+#regions canvas{height:33px;width:36px}
+#regions [aria-pressed=true]{background:#174556;color:#a6f6ff;border-color:#73edff}
+@media(max-width:430px){#regions{flex-wrap:wrap}#regions button{height:66px;flex-direction:column;gap:0;font-size:13px;flex:1 1 calc(50% - 3px)}
+ #regions canvas{height:26px;width:28px}}
+@media(orientation:landscape) and (max-height:500px){#regions canvas{width:26px;height:24px}}
+#roadInfo{display:block;color:#bbd0e2;font:600 12px system-ui;letter-spacing:.04em}
+#stages{max-height:calc(100dvh - max(20px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));padding:clamp(12px,3vh,24px)}
+#stages #routes{margin:12px 0}
+#stages #routes button{background:#20344b88;line-height:1.3;height:clamp(48px,9vh,66px)}
+#stages #routes button:hover{background:#324c62}
+#stages #routes small{display:block;float:none;letter-spacing:.02em;font:500 12px/1.5 system-ui}
+#stages footer{color:#bbcad6}
+#stages #routes button b{margin-right:6px}
+#stages header{font-size:19px}
+#stages header button{font-size:13px;height:32px}
+@media(max-width:420px){#stages #routes small{font-size:10px}#roadInfo{font-size:10px}}
+@media(orientation:landscape) and (max-height:500px){
+ #stages{padding:10px 16px}#regions{margin:4px 0}#regions button{height:30px}
+ #stages #routes{gap:4px;margin:6px 0}#stages #routes button{height:41px;font-size:13px}
+ #stages #routes small{font-size:11px}#stages footer{font-size:10px}
+}
+#pick:before{content:"";display:inline-block;width:14px;height:12px;margin-right:8px;vertical-align:-1px;background:currentColor;clip-path:polygon(0 18%,31% 0,31% 84%,0 100%,0 18%,38% 0,66% 18%,66% 100%,38% 83%,38% 0,72% 18%,100% 0,100% 84%,72% 100%,72% 18%)}
+body.intro #pick{background:#0d273be0;border:1px solid #ffffff8a}
+body.intro #pick:hover{color:#9ff4ff}
+body.intro .actions #sprint{background:#071927ab;color:#f3fcff;border-color:#c0deed77}
+@media(orientation:portrait){body.intro #meta{font-size:11px;letter-spacing:.07em}body.running nav{top:max(73px,calc(env(safe-area-inset-top) + 67px))}}
+
+#garage{width:min(820px,94vw);max-height:calc(100dvh - max(20px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)));padding:20px 24px;color:#f2f7fc;background:linear-gradient(145deg,#173040f5,#0a1725fa 60%);border:1px solid #91adbe66;border-radius:18px;overflow:auto;touch-action:pan-y;box-shadow:0 24px 100px #0008}
+#garage *{touch-action:pan-y}#garage::backdrop{background:#05101cbd;backdrop-filter:blur(8px)}
+#garage header{display:flex;align-items:center;justify-content:space-between;font:650 12px system-ui;letter-spacing:.16em;color:#c6d6e0}
+#garage header button{height:34px;font-size:13px;letter-spacing:0}
+.garage-heading{margin-top:14px}.garage-heading small{font-size:10px;color:#ffcc87;letter-spacing:.18em}.garage-heading small:before{display:none}
+#garageTitle{font:750 clamp(24px,4.5vw,37px)/1.15 system-ui;margin:5px 0 0;letter-spacing:-.04em}
+.garage-showcase{position:relative;background:radial-gradient(ellipse at 50% 65%,#84b1c11a,transparent 65%);margin-top:-10px}
+#garageHero{display:block;width:100%;height:auto;max-height:33dvh;object-fit:contain}
+#garageView{position:absolute;left:0;bottom:4px;font-size:10px;color:#a7c1d2;letter-spacing:.1em}
+#garageAngle{color:#eaf4fb;position:absolute;right:0;bottom:0;height:30px;padding:0 12px;font-size:11px;background:#112735b0}
+#garageCars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+#garageCars button{height:auto;min-width:0;border-radius:10px;padding:3px 8px 10px;text-align:left;background:#ffffff05;overflow:hidden}
+#garageCars canvas{display:block;width:100%;height:auto;max-height:80px;object-fit:contain}
+#garageCars small{font:650 9px/1.5 system-ui;letter-spacing:.08em;color:#a9c1d0}#garageCars small:before{display:none}
+#garageCars span{display:block;font-size:clamp(10px,1.8vw,14px);white-space:nowrap;letter-spacing:-.02em}
+#garageCars [aria-pressed=true]{border-color:#83eaff;background:#123b4b;box-shadow:inset 0 0 0 1px #83eaff33}
+.garage-finish{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #ffffff1a;padding-top:14px}
+.garage-finish>div:first-child{flex-shrink:0;min-width:56px}.garage-finish strong{white-space:nowrap}
+.garage-finish span{font-size:11px;color:#9bb1c0}.garage-finish strong{display:block;font-size:14px;margin-top:3px}
+#garagePaints{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#garagePaints button{background:var(--paint);padding:0;min-width:32px;width:32px;height:32px;border:2px solid #ffffff29;box-shadow:inset 0 -6px 9px #0003;backdrop-filter:none;position:relative}
+#garagePaints [aria-pressed=true]{outline:2px solid #f0fcff;outline-offset:3px}
+#garageNote{font-size:11px;color:#a2bbc9;margin:14px 0 0}
+@media(max-width:430px){#garage{padding:15px}#garageCars{gap:5px}#garageCars button{padding:3px 6px 9px}#garageCars small{font-size:8px}.garage-finish{align-items:flex-start}#garagePaints{gap:9px;max-width:195px}#garagePaints button{width:28px;height:28px;min-width:28px}#garageHero{min-height:150px}#garageTitle{font-size:26px}}
+@media(orientation:landscape) and (max-height:520px){#garage{padding:12px 18px;width:min(870px,96vw);display:grid;grid-template-columns:1.15fr 1fr;gap:0 20px}#garage:not([open]){display:none}#garage header{grid-column:1/-1}.garage-heading{grid-column:1;margin-top:6px}#garageTitle{font-size:26px}.garage-showcase{grid-column:1;grid-row:3/6;align-self:center;margin:0}#garageHero{max-height:47dvh}#garageCars{grid-column:2;grid-row:2/4;margin:8px 0 10px;align-self:center}#garageCars canvas{max-height:55px}#garageCars small{font-size:8px}#garageCars span{font-size:10px}#garageCars button{padding:3px 5px 8px}.garage-finish{grid-column:2;padding-top:8px;gap:8px}#garagePaints{gap:7px}#garagePaints button{width:25px;height:25px;min-width:25px}#garageNote{grid-column:2;font-size:10px;margin-top:9px}#garageAngle{bottom:-5px}}
+@media(orientation:portrait) and (max-width:430px){.garage-finish{display:block}.garage-finish>div:first-child{display:flex;justify-content:space-between;align-items:center}.garage-finish strong{margin:0}#garagePaints{max-width:none;justify-content:space-between;gap:8px;margin-top:12px}}
+@media(orientation:landscape) and (max-width:600px){.garage-finish{display:block}.garage-finish>div:first-child{display:flex;align-items:center;justify-content:space-between}.garage-finish strong{margin:0}#garagePaints{margin-top:9px;justify-content:space-between}}
+#garageExpand{margin-left:auto;margin-right:8px}
+#garage .garage-showcase{margin-top:8px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 53%,#8ca5b55c,transparent 73%),linear-gradient(180deg,#0c1a28,#314557 56%,#465461 57%,#192632)}
+#garage #garageHero{touch-action:none;cursor:grab;aspect-ratio:2;position:relative}
+#garage #garageHero:active{cursor:grabbing}
+#garage #garageView{bottom:8px;left:12px;color:#d5e3ef;text-shadow:0 1px 3px #000;pointer-events:none}
+#garage #garageAngle{right:8px;bottom:6px;background:#102232cd}
+#garageCars button{background:linear-gradient(145deg,#273b4c88,#0a1928)}
+#garageCars button[aria-pressed=true]{background:linear-gradient(145deg,#245367,#0c2839)}
+#garage.expanded[open]{display:flex;flex-direction:column;gap:0;width:min(1180px,96vw);padding:12px 16px}
+#garage.expanded :is(#garageCars,.garage-finish,#garageNote){display:none}
+#garage.expanded .garage-heading{position:absolute;top:66px;left:32px;z-index:1;pointer-events:none;margin:0}
+#garage.expanded #garageTitle{font-size:clamp(16px,3vw,27px)}
+#garage.expanded #garageHero{max-height:calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:100%;height:auto}
+@media(orientation:portrait){#garage.expanded .garage-heading{position:static;margin:16px 0 4px}#garage.expanded #garageHero{min-height:0}}
+@media(orientation:landscape) and (max-height:520px){#garage .garage-showcase{margin-top:3px}#garage #garageView{font-size:9px;left:7px}#garage #garageAngle{padding:0 8px;height:26px}#garage.expanded .garage-heading{top:59px;left:24px}#garage.expanded #garageBrand{display:none}}
+#garage.expanded .garage-showcase{width:100%}
+#garage .garage-stage{overflow:hidden}
+#garageHero.inspecting{transform:scale(1.85)}
+#garageCars span span{display:inline;font:inherit}
+@media(max-width:355px),(orientation:landscape) and (max-height:520px) and (max-width:719px){
+ #garageCars span span{display:none}
+ #garageCars small{letter-spacing:0;font-size:7px}
+}
+@media(max-width:740px),(max-height:520px){
+ #garage .garage-showcase{padding-bottom:32px}
+ #garage #garageAngle{height:26px;bottom:4px}
+ #garage #garageView{bottom:10px}
+ #garage.expanded #garageHero{max-height:calc(100dvh - 146px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #garage:not(.expanded) #garageHero{max-height:38dvh}
+}
+#realismOverlay:not([hidden]){display:block;position:fixed;inset:0;background:#08121a;z-index:20}
+#realismFrame{border:0;width:100%;height:100%}
+#realismBack{position:absolute;right:16px;top:max(14px,env(safe-area-inset-top));z-index:1;background:#142d3fee;color:white;border:1px solid #c2d9e488}
+#garageRealism{font-size:12px;letter-spacing:0;margin-left:auto;margin-right:6px}
+@media(max-width:430px){#garageRealism{font-size:11px;padding:0 7px}}
+#keys{display:flex;flex-wrap:wrap;gap:7px 12px;max-width:min(620px,88vw);margin:2.2vh 0 0;font-size:12px;letter-spacing:.02em;color:#cfe3ee}
+#keys span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#keys b{font:600 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;padding:4px 6px;border-radius:5px;background:#0d2130;border:1px solid #ffffff2e;color:#eaf6ff}
+@media(max-height:520px),(max-width:560px){#keys{display:none}}
+#autoGas[aria-pressed=true]{border-color:#7ef0c0;background:#0e3a30cc;color:#b6ffe6}
+@media(max-width:430px){
+ nav{flex-wrap:wrap;justify-content:flex-end;gap:4px;right:8px}
+ nav button{padding:0 7px;font-size:11px;min-width:30px;height:32px}
+ body.running nav{left:8px;right:8px}
+}
+#deck{position:fixed;z-index:15;left:50%;transform:translateX(-50%);width:min(320px,86vw);padding:10px 12px 8px;border-radius:16px;background:#08131ff2;border:1px solid #ffffff2e;box-shadow:0 12px 40px #0007;color:#e8f4fb;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#deck[hidden]{display:none}
+#deckDiscWrap{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;touch-action:none;cursor:grab}
+#deckDisc{width:64px;height:64px;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#141c26 0 2px,#0a1119 2px 4px),radial-gradient(circle at 50% 50%,#ff9838 0 18%,#2a1a12 18% 60%,#0d151d 60%);box-shadow:inset 0 0 0 2px #ffffff1f;animation:deckSpin 3.6s linear infinite;animation-play-state:paused;position:relative}
+#deckDiscWrap.playing #deckDisc{animation-play-state:running}
+#deckDisc.dragging{animation:none;cursor:grabbing}
+#deckDisc::after{content:'';position:absolute;inset:44%;border-radius:50%;background:#ffd08a}
+#deckInfo{flex:1 1 120px;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+#deckInfo strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#deckInfo span{font-size:10px;color:#9fb6c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#deckInfo em{font-size:10px;font-style:normal;color:#8fa6b6}
+#deckInfo em.on{color:#7ef0c0}
+#deckTracks{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#deckTracks button{height:24px;min-width:0;padding:0 8px;font-size:10.5px;border-radius:6px;background:#10202e;border:1px solid #ffffff1f;color:#c8dbe8}
+#deckTracks button[aria-pressed=true]{background:#1d4a5c;border-color:#7ee7ff;color:#dffaff}
+#deckBtns{flex:1 0 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
+#deckBtns button{height:26px;min-width:34px;padding:0 9px;font-size:11px;border-radius:6px}
+@keyframes deckSpin{to{transform:rotate(360deg)}}
+/* Static grade layer. A full-screen radial gradient cost ~3.4 ms per frame on the 2D canvas
+   (measured, software raster), twice over. As a cached compositor layer the same picture is
+   rasterised once and then only blended, so the HUD canvas keeps only the moving parts. */
+#vignette,#sunwash,#nitroRim{position:fixed;inset:0;pointer-events:none;opacity:0;will-change:opacity}
+#vignette{background:radial-gradient(circle 82vmax at 50% 44%,rgba(22,22,33,0) 15%,rgba(5,13,23,.49) 100%)}
+#sunwash{background:radial-gradient(circle 67vh at 69% 0%,rgba(255,208,116,.17),rgba(255,185,101,0) 100%)}
+body.cool #sunwash{background:radial-gradient(circle 67vh at 69% 0%,rgba(74,165,244,.073),rgba(74,165,244,0) 100%)}
+#nitroRim{background:radial-gradient(circle 76vmax at 50% 51%,rgba(5,149,254,0) 25%,rgba(5,149,254,.31) 100%);mix-blend-mode:plus-lighter}
+body.running #vignette{opacity:var(--vig,.66)}body.running #sunwash{opacity:1}body.running #nitroRim{opacity:var(--nitro,0)}#garage .garage-stage{background:radial-gradient(ellipse 40% 9% at 50% 74%,#030912aa,transparent),linear-gradient(180deg,#091927,#38516a 55%,#658194 56%,#263e50 80%,#122435)}
+#garageHero{filter:drop-shadow(0 6px 4px #04112188)}
+#garagePaints{display:grid;grid-template-columns:repeat(6,auto);gap:7px}
+#garagePaints .locked:before,#garagePaints .locked:after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-18%);background:white;width:10px;height:8px;border-radius:2px;box-shadow:0 1px 4px #0006}
+#garagePaints .locked:after{width:5px;height:5px;border-radius:5px 5px 0 0;transform:translate(-50%,-90%);border:1.5px solid white;background:transparent}
+#garageNote{display:flex;min-height:30px;gap:8px;margin-top:7px;align-items:center;justify-content:space-between;color:#ffe099}
+#buyPaint{border-radius:9px;height:30px;background:#ffab50;color:#131c2b;font-size:12px;padding:0 10px}
+#buyPaint:disabled{background:#1e3549;color:#e3f2ff}
+body.running #fxBtn,body.running #audioBtn,body.running #deckTracks{display:none}
+body.running #deck{flex-wrap:nowrap;width:min(312px,92vw);gap:8px;padding:6px 10px;border-radius:14px;background:#071421f7}
+body.running #deckBtns{flex:0 0 auto;gap:4px;margin:0}
+body.running #deckBtns button{height:34px}
+body.running #deckDiscWrap,body.running #deckDisc{width:42px;height:42px;flex-basis:42px}
+body.running #deckState{display:none}
+#deckDisc{background:radial-gradient(circle,#ffe5af 0 5%,#ee813a 6% 29%,transparent 30%),conic-gradient(from 18deg,#111b26,#4d7180 13%,#121e28 24%,#08111b 50%,#486271 61%,#0c1620 70%)}
+#deckDisc:before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(transparent 0 2px,#0005 2px 3px)}
+#deckDisc:after{inset:32% 48% 61% 45%;background:#192536}
+@media(max-width:710px){#garagePaints{gap:6px}#garagePaints button{width:24px;min-width:24px;height:24px}}
+#stages #careerBtn{margin-left:auto;margin-right:8px;color:#ffd294;border-color:#ffb56270}
+#careerTotal{display:block;color:#ffda99;font-size:12px;margin:4px 0 10px}
+#careerGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+#careerGrid article{background:linear-gradient(125deg,#22374c,#0a1929);border:1px solid #ffffff1c;border-radius:12px;padding:11px 13px}
+#careerGrid h3{font-size:16px;color:var(--accent);margin:0;display:flex;align-items:center;justify-content:space-between}
+#careerGrid strong{font-size:11px;border-radius:5px;padding:3px 6px;background:#06132087;color:#ffe7ad}
+#careerGrid p{color:#cfdeec;display:flex;gap:10px;margin:6px 0 0;font-size:11px;line-height:1.4}
+#careerGrid section{display:flex;gap:4px;margin:9px 0}
+#careerGrid i{flex:1;height:4px;border-radius:4px;background:#435566}
+#careerGrid i.earned{background:var(--accent)}
+#careerGrid p:last-child{color:#98b4ca}
+#careerGrid .earned{color:var(--accent)}
+@media(max-width:540px){#careerGrid{grid-template-columns:1fr}#stages header{font-size:17px}#stages header button{font-size:12px;padding:0 12px}}
+@media(max-height:345px){#careerGrid article{padding:6px 8px}#careerGrid p{font-size:10px}#careerHint{font-size:10px}}
+#career,#careerGrid,#careerGrid article section{margin-top:0}
+#careerGrid p{letter-spacing:0}
+@media(orientation:landscape) and (max-width:760px){#logo{display:none}body:not(.running) nav{left:max(env(safe-area-inset-left),6px);justify-content:flex-end;flex-wrap:wrap}nav button{font-size:11px;padding:0 6px;min-width:31px}#quality span{padding:4px}body.intro h1{font-size:clamp(34px,7.8vw,44px)}}
+@media(orientation:landscape) and (max-width:675px){.running #help{display:none}body.running nav{left:auto;right:max(env(safe-area-inset-right),8px);gap:4px}.running #musicBtn{font-size:0}.running #musicBtn:before{content:'♫';font-size:16px}}
+@media(orientation:landscape) and (max-width:510px){.running #autoGas{display:none}body.running nav button{min-width:30px;padding:0 4px}}
+@media(orientation:portrait) and (max-width:430px){body.intro h1{font-size:clamp(32px,11vw,46px)}}
+/* Keep the notice in the title screen's layout, clear of the action buttons. */
+#copyright{display:none}
+body.intro:has(dialog[open],#deck:not([hidden])) #copyright{visibility:hidden}
+body.intro #menu{
+ --gutter:max(7vw,env(safe-area-inset-left),env(safe-area-inset-right));
+ display:grid;grid-template-rows:minmax(min-content,1fr) auto auto;
+ padding:0;overflow:auto;touch-action:pan-y
+}
+body.intro #menu>section{margin:0 var(--gutter);padding-top:max(58px,calc(env(safe-area-inset-top) + 48px));padding-bottom:10px}
+body.intro #tip{position:static;margin:0 var(--gutter) 8px}
+body.intro #copyright{
+ display:block;padding:10px var(--gutter) max(12px,env(safe-area-inset-bottom));
+ border-top:1px solid #addaff40;background:linear-gradient(110deg,#061322f5,#05101cdb);
+ color:#dfe8f2;font:400 clamp(12px,1.04vw,16px)/1.58 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+ touch-action:pan-y
+}
+#copyright strong{color:#ffd299;margin-right:1.25em;white-space:nowrap}
+#copyright span{display:block;color:#a9bed4}
+@media(orientation:landscape) and (max-height:420px){
+ body.intro #copyright{font-size:clamp(11px,1.5vw,12px);line-height:1.45;padding-block:7px max(7px,env(safe-area-inset-bottom))}
+ body.intro #tip{font-size:11px;margin-bottom:6px}
+ body.intro #menu>section{padding-top:max(50px,calc(env(safe-area-inset-top) + 40px))}
+}
+@media(orientation:landscape) and (max-height:350px){
+ body.intro #menu{--gutter:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ body.intro h1{font-size:10.5vh;margin:1vh 0}
+ body.intro #meta{margin-bottom:2.8vh}
+ body.intro #menu>section{padding-bottom:6px}
+}
+@media(orientation:portrait){
+ body.intro #menu{--gutter:max(6vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ body.intro #menu>section{display:flex;flex-direction:column;height:100%;padding-top:max(15vh,110px)}
+ body.intro .actions{position:static;width:100%;margin-top:auto}
+ body.intro #copyright{line-height:1.45}
+ body.intro #logo{top:max(10vh,76px)}
+ body.intro #tip{font-size:11px}
+}
+@media(orientation:portrait) and (max-height:680px){
+ body.intro #logo{display:none}
+ body.intro #menu>section{padding-top:92px}
+ body.intro .actions button,body.intro .actions #start,body.intro .actions #pick{height:40px}
+ body.intro #meta{margin-bottom:10px}
+ body.intro #copyright{font-size:11px}
+}
+/* 驾驶档案（耐玩度） */
+#profile{width:min(680px,94vw);max-height:calc(100dvh - 40px);padding:18px 20px;color:#eaf6ff;background:linear-gradient(160deg,#0d2130f5,#070f18fa);border:1px solid #7fd8ff44;border-radius:16px;overflow:auto;touch-action:pan-y}
+#profile::backdrop{background:#04101ad9;backdrop-filter:blur(6px)}
+#profile header{display:flex;justify-content:space-between;align-items:center;font:700 15px system-ui;letter-spacing:.12em;color:#bfe9ff}
+#profile header button{height:32px;font-size:13px;letter-spacing:0}
+.pr-head{margin:14px 0 6px;font:700 11px system-ui;letter-spacing:.16em;color:#8fd8ff}
+.pr-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #ffffff10;font:500 12px system-ui;color:#c8dced}
+.pr-row strong{color:#fff;font-weight:600;text-align:right}
+
+/* 秘境奇遇图鉴 */
+#wondersBook{width:min(720px,94vw);max-height:calc(100dvh - 40px);padding:18px 20px;color:#eaf6ff;background:linear-gradient(160deg,#0d2130f5,#070f18fa);border:1px solid #7fd8ff44;border-radius:16px;overflow:auto;touch-action:pan-y}
+#wondersBook::backdrop{background:#04101ad9;backdrop-filter:blur(6px)}
+#wondersBook header{display:flex;justify-content:space-between;align-items:center;font:700 15px system-ui;letter-spacing:.12em;color:#bfe9ff}
+#wondersBook header button{height:32px;font-size:13px;letter-spacing:0}
+#wbGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+@media(max-width:560px){#wbGrid{grid-template-columns:1fr}}
+.wb-card{border:1px solid #ffffff1f;border-radius:12px;padding:10px 12px;background:#ffffff08;display:flex;gap:10px}
+.wb-card.on{border-color:#7fd8ff55;background:#0f2b3a66}
+.wb-art{width:52px;height:52px;flex:0 0 52px;border-radius:10px;background:radial-gradient(circle at 50% 40%,#12334a,#060e16);display:grid;place-items:center;font:800 20px system-ui;color:#2f5b73}
+.wb-card.on .wb-art{color:#e6fbff;background:radial-gradient(circle at 50% 40%,#1d5a72,#08131d);box-shadow:inset 0 0 14px #4fd7ff33}
+.wb-body{min-width:0;flex:1}
+.wb-name{font:700 14px system-ui;display:flex;justify-content:space-between;gap:6px}
+.wb-name em{font:600 10px system-ui;font-style:normal;color:#ffd489}
+.wb-clue{font:500 11.5px/1.5 system-ui;color:#9fbccd;margin-top:4px}
+.wb-meta{font:500 10.5px/1.65 system-ui;color:#7f9dae;margin-top:4px}
+#wondersBook footer{font:500 11px/1.7 system-ui;color:#8aa7b7}
+
+/* 奇遇环境色：极光把整个画面压暗偏青（雪地/路面/车漆一起被染），飞行物投下移动的冷色光晕。
+   和暗角一样放在合成层上，逐帧只改 opacity 与两个位置变量，不增加画布绘制成本。 */
+#wonderTint{position:fixed;inset:0;pointer-events:none;opacity:0;will-change:opacity}
+body.wt-aurora #wonderTint{background:radial-gradient(ellipse 130% 85% at 50% 20%,rgba(14,52,74,.30),rgba(5,17,30,.44) 68%,rgba(3,10,20,.52))}
+body.wt-ufo #wonderTint{background:radial-gradient(circle 52vmax at var(--wt-x,50%) var(--wt-y,26%),rgba(122,202,255,.20),rgba(90,170,255,0) 62%)}
+#career .extras{display:flex;gap:8px;margin:6px 0}
+#career .extras button{flex:1;color:#baf5ff}
+#profile,#wondersBook{overflow:auto;touch-action:pan-y}
+#profile header,#wondersBook header{position:sticky;top:0;background:#0b1c2b;z-index:1}
+.pr-row,.wb-clue,.wb-meta{font-size:clamp(12px,1vw,14px)}
+#mapIntro{width:min(620px,94vw);max-height:calc(100dvh - 40px);padding:18px 20px;color:#eaf6ff;background:linear-gradient(160deg,#121a2af7,#0a0f18fb);border:1px solid #7fd8ff44;border-radius:16px;overflow:auto}
+#mapIntro::backdrop{background:#04101ad9}
+#mapIntro header{font:700 15px system-ui;letter-spacing:.12em;color:#bfe9ff;margin-bottom:10px}
+.mi-h{margin:12px 0 4px;font:700 11px system-ui;letter-spacing:.16em;color:#8fd8ff}
+.mi-p{padding:3px 0;font:500 12.5px system-ui;color:#cfe3ee}
+.mi-ok{margin-top:14px;height:36px;padding:0 18px;border-radius:9px;border:1px solid #7fd8ff66;background:#12303f;color:#e8f7ff;font:600 13px system-ui}
+#stages #regions:not([hidden]){display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+#regions button{grid-column:span 3;font-size:clamp(11px,2.7vw,14px);min-width:0}
+#regions button:nth-child(n+5){grid-column:span 4;height:34px;color:#d2e4ef}
+#regions button:nth-child(n+5)[aria-pressed=true]{color:#a6f6ff}
+#stages [hidden]{display:none!important}
+@media(max-width:440px){#stages #routes button{height:auto;min-height:55px;font-size:12px}#stages #routes small{white-space:normal}}
+</style><style>
+body.running nav button{background-color:#071725c9;border-color:#e8f7ff45;border-radius:10px}
+body.running nav button:active{background-color:#2e5368}
+#controls button{border:1px solid #d9eeff66;border-radius:15px;background:linear-gradient(165deg,#152e41bc,#05101cdb);box-shadow:inset 0 1px 0 #fff2,0 3px 12px #00101e30;transition:background-color 65ms,transform 65ms}
+#controls #left #boost,#controls #slide{border-radius:12px}
+#controls #gas{background:linear-gradient(155deg,#ffb44df5,#ff762cf5 78%);color:#231809;text-shadow:none;border-color:#ffdda3}
+#controls button.down,#controls #left #boost:active{transform:translateY(2px);background:#9dedff;color:#081924;border-color:white;box-shadow:0 0 18px #5feaff52}
+#controls #gas.down{background:#ffda8b;box-shadow:0 0 20px #ff8a2866}
+</style>
+<style>
+#garageTune{margin:7px 0 2px;padding-left:9px;border-left:3px solid var(--accent);color:#e4f2ff;font:600 clamp(11px,1.25vw,14px)/1.45 system-ui}
+#garage.expanded #garageTune{display:none}
+@media(max-height:470px){#garageTune{font-size:11px;margin:4px 0 0}}
+</style>
+<style>
+#garageCars button{position:relative}
+#garageCars .carLocked:after{content:'未解锁';position:absolute;top:3px;right:3px;padding:2px 4px;background:#081625e6;color:#ffd29c;font:700 9px system-ui;border-radius:4px}
+#garageCars .carLocked[aria-pressed=true]{border-color:#ffb860;box-shadow:inset 0 0 0 1px #ffb860}
+#garageGoals{white-space:pre-line;padding:9px 10px;background:#ffb55c12;border-left:2px solid #ffb55c;font-size:12px;line-height:1.85;color:#ffe5bf}
+#garage.expanded #garageGoals{display:none}
+#garageCars button span{overflow:hidden;text-overflow:ellipsis}
+@media(orientation:landscape) and (max-height:520px){
+ #garageGoals{grid-column:2;grid-row:4}
+ #garageCars{gap:4px;margin:6px 0}
+ #garageCars canvas{max-height:clamp(30px,10vh,51px)}
+ #garageCars button{padding:1px 5px 4px}
+ #garageCars small{line-height:1.1}
+ #garageCars button span{font-size:10px}
+ #garageCars .carLocked:after{font-size:8px;padding:1px 3px}
+ #garage .garage-finish{margin-top:0}
+}
+</style>
+<style>
+#verBadge{margin-left:8px;padding:3px 9px;border-radius:999px;font:700 clamp(10px,.9vw,12px)/1.2 system-ui;font-style:normal;letter-spacing:.04em;color:#1e1402;background:linear-gradient(125deg,#ffe28a,#e29b29);box-shadow:0 2px 10px #0005;white-space:nowrap}
+/* 四档画质弹窗：选完即锁定保存，比赛中不再自动升降 */
+#qualityDlg{width:min(430px,94vw);max-height:92dvh;padding:0;color:#eaf6ff;background:linear-gradient(160deg,#0d2130f7,#070f18fb);border:1px solid #7fd8ff55;border-radius:18px;overflow:auto;font:14px system-ui}
+#qualityDlg::backdrop{background:#04101ad9;backdrop-filter:blur(6px)}
+#qualityDlg header{display:flex;justify-content:space-between;align-items:center;padding:15px 18px 8px;font:700 15px system-ui;letter-spacing:.1em;color:#bfe9ff}
+#qualityDlg header button{height:32px;font-size:13px;letter-spacing:0}
+#qdSub{margin:0 18px 6px;color:#9fbccd;font:500 12px/1.6 system-ui}
+#qdList{display:grid;gap:8px;padding:8px 18px 4px}
+#qdList button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:56px;padding:10px 14px;border-radius:11px;background:#132435;border:1px solid #ffffff1f;text-align:left;font:600 14px system-ui;color:#eaf6ff}
+#qdList button.on{border-color:#7fe8ff;background:linear-gradient(120deg,#123c50,#0d2635);box-shadow:inset 0 0 0 1px #7fe8ff44}
+#qdList b{font:800 15px system-ui;letter-spacing:.06em}
+#qdList small{display:block;font:500 11px/1.5 system-ui;color:#9db8c9;margin-top:3px;letter-spacing:0}
+#qdList em{font-style:normal;font:700 11px system-ui;color:#0f1d28;background:#7fe8ff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+#qdList .on em{background:#ffd06a}
+#qdFoot{padding:6px 18px 16px;color:#8fa8b8;font:500 11px/1.6 system-ui}
+#quality{display:flex;align-items:center;gap:2px;padding:3px 10px;border-radius:9px;white-space:nowrap}
+#quality b{font:750 12px system-ui;color:#a9e9ff;letter-spacing:.04em}
+.actions #medalWallBtn,#careerMedalWallBtn{background:linear-gradient(125deg,#ffe07d,#d68818);border:1px solid #fff0b8;color:#1f1302;font-weight:800;box-shadow:0 4px 18px #f5a62344}
+.actions #medalWallBtn:hover,#careerMedalWallBtn:hover{background:linear-gradient(125deg,#fff0b0,#f2a830);color:#170e01;border-color:#fff}
+</style><style>
+/* 横屏按钮：竖屏时显示；真横屏时隐藏 */
+#rotateBtn{position:fixed;z-index:9999;top:max(env(safe-area-inset-top),12px);left:50%;transform:translateX(-50%);height:40px;padding:0 18px;border-radius:999px;border:1px solid #ffe1a9;background:linear-gradient(125deg,#ffb44d,#ff762c);color:#231809;font:800 15px system-ui;box-shadow:0 6px 22px #0007}
+@media(orientation:landscape){#rotateBtn{display:none}}
+html.forced-landscape #rotateBtn{display:block;top:auto;bottom:10px;left:10px;transform:none;height:32px;padding:0 12px;font-size:13px;opacity:.92}/* rotatefix: 退出横屏挪左下角小钮，不再压顶栏分享/天气等按钮；菜单/暂停时左下无按钮，比赛中仍隐藏 */
+body.running #rotateBtn{display:none}/* 比赛中隐藏，拍宣传不入镜；暂停/菜单时再出现退出 */
+/* 强制横屏：整页旋转90度（iOS Safari/内置浏览器无法 orientation.lock 时的兜底） */
+html.forced-landscape,html.forced-landscape body{overflow:hidden}
+html.forced-landscape body{position:fixed;top:0;left:100dvw;width:100dvh;height:100dvw;min-height:0;margin:0;transform-origin:0 0;transform:rotate(90deg)}
+/* 旋转后 vw/vh 语义互换，且竖屏媒体查询仍命中：以下把主界面按横屏尺寸覆盖回来 */
+html.forced-landscape main{align-items:center;padding-left:7dvh}
+html.forced-landscape body.intro #menu{--gutter:4dvh}
+html.forced-landscape body.intro #menu>section{display:block;height:auto;margin:0 var(--gutter);padding-top:52px}
+html.forced-landscape body.intro #logo{top:18px;left:4dvh}
+html.forced-landscape #logo{left:4dvh;top:18px;font-size:15px}
+html.forced-landscape section{margin-top:0}
+html.forced-landscape h1{font-size:min(7.1dvh,13dvw);margin:1.7dvw 0}
+html.forced-landscape body.intro h1{font-size:min(6.4dvh,11dvw)}
+html.forced-landscape small{font-size:clamp(10px,1.1dvh,18px)}
+html.forced-landscape p,html.forced-landscape body.intro #meta{font-size:clamp(12px,1.25dvh,21px);letter-spacing:.14em;margin-bottom:3.5dvw}
+html.forced-landscape #stats{font-size:clamp(14px,1.4dvh,21px);margin:-1dvw 0 2.5dvw;max-width:85dvh}
+html.forced-landscape .actions{position:static;width:auto;max-width:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:0}
+html.forced-landscape .actions button,html.forced-landscape .actions #start,html.forced-landscape .actions #pick,html.forced-landscape .actions #restart{position:static;min-width:0;height:clamp(44px,7.1dvw,68px);padding:0 clamp(14px,2.1dvh,34px);font-size:clamp(14px,1.22dvh,20px)}
+html.forced-landscape .actions #start{grid-column:auto;padding:0 clamp(22px,3.4dvh,60px)}
+html.forced-landscape #tip{bottom:3dvw;max-width:none;font-size:12px}
+html.forced-landscape body.intro #tip{position:static;margin:0 var(--gutter) 6px}
+html.forced-landscape body.intro #copyright{font-size:11.5px;line-height:1.45;padding:7px var(--gutter) 10px}
+html.forced-landscape nav,html.forced-landscape body.running nav{top:10px;right:12px;left:auto;gap:5px}
+html.forced-landscape nav button{height:34px;min-width:34px;padding:0 9px;font-size:12px}
+html.forced-landscape #controls button{height:clamp(54px,15dvw,99px);min-width:clamp(62px,10dvh,110px);padding:0 17px}
+html.forced-landscape #controls #gas{height:clamp(76px,22dvw,132px)}
+html.forced-landscape #controls div{bottom:max(3dvw,10px)}
+html.forced-landscape #left{left:max(4dvh,12px)}
+html.forced-landscape #right{right:max(4dvh,12px)}
+html.forced-landscape #controls #slide{bottom:calc(100% - 3.2dvw);height:clamp(37px,10dvw,60px)}
+html.forced-landscape #controls #left #boost{height:clamp(38px,10dvw,60px)}
+html.forced-landscape #verBadge{font-size:11px}
+</style>
+<style>
+/* settlefix 2026-12-24: 只修结算面板下滑+按钮失灵，不改其他 */
+#settle,#replayBar{z-index:10000!important}
+#settleCard,#cup59{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:calc(100dvh - 24px)}
+dialog,dialog *,#settleCard,#cup59,#settleCard *,#cup59 *,#mpAuth,#mpAuth *,#medalWall,#medalWall *{touch-action:pan-x pan-y}/* scrollfix: 强制横屏旋转后物理下滑=pan-x，只pan-y滑不动 */
+#settleBtns{position:sticky;bottom:0;background:#0a1a29;padding:10px 0 2px}
+#settleBtns button,#replayBtns button,#cup59 button{pointer-events:auto;touch-action:manipulation}
+html.forced-landscape #settleCard,html.forced-landscape #cup59{width:min(520px,calc(100dvh - 24px));max-height:calc(100dvw - 24px)}
+html.forced-landscape #replayBar{width:min(860px,calc(100dvh - 16px))}
+body:has(#settle:not([hidden])) #rotateBtn,body:has(#replayBar:not([hidden])) #rotateBtn,body:has(#cup59[open]) #rotateBtn{display:none!important}/* replayfix: 结算面板/回放条/正式赛面板打开时隐藏退出横屏按钮，不再被压住一半；关闭后自动恢复 */
+body:has(#replayBar:not([hidden])) #menu,body:has(#replayBar:not([hidden])) nav{display:none!important}/* replayview: 回放时隐藏主菜单/hero遮罩与顶栏，露出canvas回放画面；退出回放自动恢复 */
+</style>
+<style>
+/* hudfix 2026-12-24: 只修暂停/音乐/视角/回正/回放等按钮触摸失灵，不改其他 */
+nav{z-index:60}
+nav button,#deck button{pointer-events:auto;touch-action:manipulation}
+html.forced-landscape #deck{top:54px!important;width:min(340px,calc(100dvh - 24px))}
+</style>
+<style>
+/* scrollfix3 2026-12-24: 所有弹窗下滑修复。旧规则 dialog{pan-x pan-y} 被各弹窗 ID 规则(#stages/#garage/#profile 等 pan-y)和 JS 后注入样式(#cup59/#settleCard/#medalWall/#welcomeDlg pan-y)按优先级盖掉，强制横屏旋转后物理下滑=pan-x 故滑不动；联机 #mpLobby/#mpWaiting 原未覆盖。用 !important 统一放行。 */
+dialog,dialog *,#qualityDlg,#qualityDlg *,#mapIntro,#mapIntro *,#garage,#garage *,#stages,#stages *,#profile,#profile *,#wondersBook,#wondersBook *,#welcomeDlg,#welcomeDlg *,#mpDlg,#mpDlg *,#cup59,#cup59 *,#settleCard,#settleCard *,#medalWall,#medalWall *,#mpAuth,#mpAuth *,#mpLobby,#mpLobby *,#mpWaiting,#mpWaiting *,#deck,#deck *{touch-action:pan-x pan-y!important}
+#garage #garageHero,#deckDiscWrap{touch-action:none!important}/* 车库展车/唱片拖拽旋转保留 */
+#deck{max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+</style>
+</head><body class="intro"><button id="rotateBtn" type="button" aria-label="横屏">⟳ 横屏玩</button>
+<audio id="music" preload="none" loop playsinline></audio><canvas id="scene"></canvas><canvas id="car3d" hidden aria-hidden="true"></canvas><div id="vignette" aria-hidden="true"></div><div id="sunwash" aria-hidden="true"></div><div id="nitroRim" aria-hidden="true"></div><div id="wonderTint" aria-hidden="true"></div><canvas id="hud" hidden></canvas>
+<main id="menu"><div id="logo"><i></i>CHIJING<span id="verBadge">v20261224-webmesh2 · 排行榜+回放</span></div><section><small id="tagline">CHIJING　/　2.1.59 · v20261224-webmesh2</small><h1 id="title">驰境 · 环线之旅</h1><p id="meta">7 条路线　·　101.60 KM　·　56 个挑战</p><div id="stats" hidden></div><div class="actions"><button id="start" disabled><span id="cta">载入山谷</span></button><button id="garageButton" disabled>车库</button><button id="mapsBtn" disabled>全部地图</button><button id="pick" disabled>环线地图</button><button id="sprint" disabled>冲刺 · 比赛</button><button id="mpBtn">联机对战</button><button id="medalWallBtn">🏅 勋章墙</button><button id="shareResult" hidden>分享挑战</button><button id="restart" hidden>重新开始</button></div><div id="keys" hidden aria-label="键盘操作说明"><span><b>W</b><b>S</b>油门 / 刹车</span><span><b>A</b><b>D</b>转向</span><span><b>↑↓←→</b>同上</span><span><b>空格</b>漂移</span><span><b>Shift</b>氮气</span><span><b>C</b>视角</span><span><b>R</b>回正</span><span><b>G</b>自动油门</span><span><b>H</b>辅助</span><span><b>M</b>音乐</span><span><b>Esc</b>暂停</span></div></section><div id="tip"></div>
+<footer id="copyright" aria-label="版权声明">
+<strong>© 2026 保留全部著作权。</strong>本游戏为闭源作品，对外仅提供 APK 安装包，不提供源代码。
+<div>游戏内全部程序代码、美术、车辆模型、贴图、音效、音乐等内容，如无额外标注，版权均归开发者所有。</div>
+<div>禁止未经授权反编译、逆向工程、修改程序、提取资源、二次打包以及商用分发。</div>
+<span>第三方内容按原许可使用。车辆模型（CC BY 4.0）经改编，署名见车库写实展厅，Three.js 采用 MIT 许可。</span>
+</footer></main>
+<dialog id="qualityDlg" aria-labelledby="qdTitle"><header><span id="qdTitle">画质 / QUALITY</span><button id="qdClose">关闭</button></header>
+<p id="qdSub">选择后立即保存并锁定。比赛中不会自动升降画质、不会改渲染分辨率、不会改缩放。</p>
+<div id="qdList"></div>
+<footer id="qdFoot">默认均衡。低档只减少粒子数量，检查点/终点的彩色喷雾永远不会关掉。</footer></dialog>
+<dialog id="mapIntro" aria-labelledby="miTitle"><header><span id="miTitle">地图故事</span></header><div id="mapIntroBody"></div></dialog>
+<dialog id="garage" aria-labelledby="garageTitle">
+<header><span>车库 / GARAGE</span><button id="garageRealism">写实展厅</button><button id="garageExpand" aria-pressed="false">放大</button><button id="garageClose" aria-label="返回游戏">完成</button></header>
+<div class="garage-heading"><small id="garageBrand"></small><h2 id="garageTitle"></h2><div id="garageTune"></div></div>
+<div class="garage-showcase"><div class="garage-stage"><canvas id="garageHero" width="900" height="450" aria-label="所选车辆外观"></canvas></div><span id="garageView" aria-live="polite">前侧</span><button id="garageAngle">查看侧面</button></div>
+<div id="garageCars" aria-label="选择车型"></div>
+<div id="garageGoals" hidden aria-live="polite"></div><div class="garage-finish"><div><span>车漆</span><strong id="garagePaintName"></strong></div><div id="garagePaints" aria-label="选择车漆"></div></div>
+<footer id="garageNote"><span id="balance"></span><button id="buyPaint" hidden></button></footer>
+<div id="realismOverlay" hidden><button id="realismBack" aria-label="返回车库">返回车库</button><iframe id="realismFrame" title="写实车模"></iframe></div>
+</dialog><dialog id="stages"><header><span id="atlasTitle">环线地图</span><button id="careerBtn">驾驶档案</button><button id="close">返回</button></header>
+<aside id="regions"></aside><output id="roadInfo"></output><div id="routes"></div>
+<section id="career" hidden><output id="careerTotal"></output><div class="extras"><button id="profileBtn">旅程记录</button><button id="wondersBookBtn">秘境奇遇</button><button id="careerMedalWallBtn">🏅 勋章墙</button></div><section id="careerGrid"></section><footer id="careerHint"></footer></section>
+<footer id="mapHelp">选路段即出发，穿过起点自动挑战。驶过金色 ◆ 收集星标，8 秒内连续超车可获连击加分。<br>01 出发计整圈，其余路段到起点后计圈。60 秒冲刺可选择七条环线和起跑路段，各环线单独计分。<br>铜牌 · 干净超车 8 次　 银牌 · 另需零碰撞、漂移 200 分<br>金牌 · 零碰撞、干净超车 8 次、漂移 500 分，每 6.4 公里限时 165 秒</footer></dialog><div id="deck" hidden role="group" aria-label="车载电台"><div id="deckDiscWrap"><div id="deckDisc"></div></div><div id="deckInfo"><strong id="deckTitle">—</strong><span id="deckStyle"></span><em id="deckState">待机</em></div><div id="deckTracks" aria-label="曲目"></div><div id="deckBtns"><button id="deckPrev" aria-label="上一首">‹</button><button id="deckNext" aria-label="下一首">›</button><button id="deckClose">完成</button></div></div>
+<div id="toast" hidden role="status"></div><nav><button id="share">分享</button><button id="weather">天气 · 自动</button><button id="quality" hidden aria-haspopup="dialog" aria-label="画质 均衡，点击选择四档"><b id="qualityNow">画质 · 均衡</b></button><button id="help" hidden>辅助 开</button><button id="autoGas" aria-pressed="false">自动油门 关</button><button id="fxBtn" aria-pressed="true">特效 高</button><button id="musicBtn">♫ 追光</button><button id="audioBtn">引擎 关</button><button id="cam" hidden>视角</button><button id="reset" hidden>回正</button><button id="pause" hidden aria-label="暂停">Ⅱ</button></nav>
+<div id="controls" hidden><div id="left"><button id="boost">氮气</button><button data-k="a" aria-label="左转">‹</button><button data-k="d" aria-label="右转">›</button></div><div id="right"><button data-k=" " id="slide">漂移</button><button data-k="s">刹车</button><button data-k="w" id="gas">油门</button></div></div>
+<dialog id="profile" aria-labelledby="prTitle"><header><span id="prTitle">驾驶档案 / ARCHIVE</span><button id="profileClose">返回</button></header><div id="profileBody"></div></dialog>
+<dialog id="wondersBook" aria-labelledby="wbTitle"><header><span id="wbTitle">秘境奇遇 / WONDERS</span><button id="wbClose">返回</button></header><div id="wbGrid"></div><footer id="wbFoot"></footer></dialog>
+<script>
+(function(){
+ var btn=document.getElementById('rotateBtn');
+ var pref=false;try{pref=localStorage.cjLandscape==='1'}catch(e){}
+ if(/[?&]landscape=1/.test(location.search))pref=true;
+ function portrait(){return document.documentElement.clientWidth<document.documentElement.clientHeight}
+ function setForced(on){
+  if(window.__cjForcedLandscape===on)return;
+  window.__cjForcedLandscape=on;
+  document.documentElement.classList.toggle('forced-landscape',on);
+  btn.textContent=on?'⟳ 退出横屏':'⟳ 横屏玩';
+  requestAnimationFrame(function(){dispatchEvent(new Event('resize'))});
+ }
+ function apply(){setForced(pref&&portrait())}
+ btn.addEventListener('click',function(){
+  if(window.__cjForcedLandscape){pref=false;try{localStorage.cjLandscape='0'}catch(e){}setForced(false);return}
+  pref=true;try{localStorage.cjLandscape='1'}catch(e){}
+  var el=document.documentElement;
+  var fs=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}).catch(function(){}):Promise.reject();
+  fs.then(function(){
+   if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape');
+   throw 0;
+  }).then(function(){setTimeout(apply,350)}).catch(function(){apply()});
+ });
+ addEventListener('resize',function(){setTimeout(apply,60)});
+ addEventListener('orientationchange',function(){setTimeout(apply,120)});
+ apply();
+})();
+</script>
+<script src="optics.js?v=20261224-rollback1"></script><script src="vehicle/models.js?v=20261224-replayview"></script><script src="lighting.js?v=20261224-rollback1"></script><script src="finish.js?v=20261224-webmesh2"></script><script src="probe.js?v=20261224-rollback1"></script><script src="render.js?v=20261224-rollback1"></script><script src="cars.js?v=20261224-replayview"></script><script src="spray.js?v=20261224-replayview"></script><script src="maps.js?v=20261224-replayview"></script><script src="cities.js?v=20261224-replayview"></script><script src="fest.js?v=20261224-replayview"></script><script src="mapsui.js?v=20261224-replayview"></script><script src="journey.js?v=20261224-replayview"></script><script src="rivals.js?v=20261224-replayview"></script><script src="race.js?v=20261224-replayview"></script><script src="world.js?v=20261224-replayview"></script><script src="tour.js?v=20261224-replayview"></script><script src="alpine.js?v=20261224-replayview"></script><script src="terrain.js?v=20261224-replayview"></script><script src="lite.js?v=20261224-replayview"></script><script src="cup.js?v=20261224-replayview"></script><script src="sprint.js?v=20261224-replayview"></script><script src="radio.js?v=20261224-replayview"></script><script src="fx.js?v=20261224-replayview"></script><script src="roadfx.js?v=20261224-replayview"></script><script src="landmarks.js?v=20261224-replayview"></script><script src="snd.js?v=20261224-replayview"></script><script src="enginesnd.js?v=20261224-replayview"></script><script src="ghost.js?v=20261224-replayview"></script><script src="garage-preview.js?v=20261224-replayview"></script><script src="car3d.js?v=20261224-webmesh2"></script><script src="inspect.js?v=20261224-webmesh2"></script><script src="feel.js?v=20261224-replayview"></script><script src="retain.js?v=20261224-replayview"></script><script src="wonders.js?v=20261224-replayview"></script><script src="wonders3d.js?v=20261224-replayview"></script><script src="drive.js?v=20261224-rollback1"></script><script src="welcome.js?v=20261224-replayview"></script><script src="multiplayer.js?v=20261224-replayview"></script><script src="settlement.js?v=20261224-replayview"></script><script>
+/* hudfix: 暂停/音乐/回放等按钮只绑了 click，比赛中另一指按住油门时 iOS 不发 click。
+   用 pointerup(位移<14px) 主动触发一次，并吞掉随后补发的 click 防双触发。只限下列按钮。 */
+(function(){
+ var SEL='nav button,#deck button,#settleBtns button,#replayBtns button,#cup59 button,body>button:not(#rotateBtn)';
+ var down={},suppress=new WeakMap(),allow=false;
+ function btn(e){return e.target&&e.target.closest?e.target.closest(SEL):null}
+ document.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse')return;var b=btn(e);if(!b||b.disabled)return;
+  down[e.pointerId]={b:b,x:e.clientX,y:e.clientY,t:Date.now()};
+ },true);
+ document.addEventListener('pointerup',function(e){
+  if(e.pointerType==='mouse')return;var d=down[e.pointerId];delete down[e.pointerId];
+  if(!d||btn(e)!==d.b)return;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||Date.now()-d.t>1200)return;
+  e.preventDefault();suppress.set(d.b,Date.now()+800);allow=true;d.b.click();allow=false;
+ },true);
+ document.addEventListener('pointercancel',function(e){delete down[e.pointerId]},true);
+ document.addEventListener('click',function(e){
+  if(allow)return;var b=btn(e);if(!b)return;
+  if((suppress.get(b)||0)>Date.now()){e.preventDefault();e.stopPropagation();suppress.delete(b)}
+ },true);
+})();
+</script>
+</body></html>

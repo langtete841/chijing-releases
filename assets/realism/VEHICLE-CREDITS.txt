@@ -1,0 +1,15 @@
+驰境 2.1.59 · 第一阶段车辆资源说明
+
+以下三款车辆来自项目随附的 glTF 文件。驾驶版本在原资源上进行了尺度校正、材质分组、顶点量化、关节重组和多档简化。F8 另有曲面细分、重制轮组、尾灯、饰件与内饰。原作署名和许可如下。
+
+This work is based on "ferrari f8 tributo" (https://sketchfab.com/3d-models/ferrari-f8-tributo-61d8929fd08048bf8ee2e143df2de796) by amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+This work is based on "Lamborghini Aventador SVJ SDC ( FREE )" (https://sketchfab.com/3d-models/lamborghini-aventador-svj-sdc-free-784e4656aca649cca55d6b18740a19b2) by SDC PERFORMANCE™️ (https://sketchfab.com/Lambo_SC04) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+This work is based on "Mclaren P1 | www.vecarz.com" (https://sketchfab.com/3d-models/mclaren-p1-wwwvecarzcom-adae2edc721e4ce7b31c1d06a581e30a) by vecarz (https://sketchfab.com/heynic) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+其余三款车辆由项目的 coachwork.js 生成，本轮调整了后围曲面、灯组、扩散器、排气结构和内饰。品牌与商标的权利归各自权利人。
+车漆与微表面着色、BRDF 查找表、细节图和动态反射由本项目生成。
+Three.js 的许可见 THREE-LICENSE.txt。构建时使用 meshoptimizer (MIT)，游戏运行无需下载该库。
+
+Phase04 – Chijing: F8 rear valance seam, sill, normals, wheel opening and caliper details, glass and clearcoat shader changes. Original attribution and CC BY 4.0 terms retained. No trademark rights implied.

@@ -1,0 +1,48 @@
+Car engine sound credits
+========================
+
+F8 Tributo (Ferrari V8)
+- "Ferrari 360 Spider - engine sound" by PritzProductions
+  https://freesound.org/people/PritzProductions/sounds/241083/
+  License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+  Loops trimmed, mono, crossfaded, normalized.
+
+Porsche 911 GT3 RS (Flat-6)
+- "Generic Flat 6 Engine Sound" by DerMeehdrescher
+  https://opengameart.org/content/generic-flat-6-engine-sound
+  License: CC-BY-SA 4.0 http://creativecommons.org/licenses/by-sa/4.0/
+  Attribution: Sound made by DerMeehdrescher.
+  ShareAlike applies to derivatives; review before commercial release.
+
+Aventador SVJ (Lamborghini V12)
+- "Lambo idle and rev.mp3" and "lambo rev.mp3" by cheesepuff
+  https://freesound.org/people/cheesepuff/sounds/112075/
+  https://freesound.org/people/cheesepuff/sounds/112076/
+  License: CC0 1.0 http://creativecommons.org/publicdomain/zero/1.0/
+  Recorded from a Murcielago LP670 V12 at a Lamborghini dealer.
+  Loops trimmed, mono, crossfaded, normalized.
+
+Bugatti Chiron (W16)
+- "Bugatti Chiron - engine and exhaust sound" by aTOz
+  https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_-_engine_and_exhaust_sound_(YouTube_BtBU0O3j_ZE).opus
+  License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+  Attribution required: aTOz. Loops trimmed, mono, crossfaded, normalized.
+  No endorsement implied.
+
+McLaren P1 (V8)
+- "Car Engine: Maserati GranTurismo Drive By 2" by myeclecticself
+  https://freesound.org/people/myeclecticself/sounds/585214/
+  License: CC0 1.0 http://creativecommons.org/publicdomain/zero/1.0/
+  2018 Maserati GranTurismo (Ferrari V8) in Sport Mode.
+- "Generic V8 Engine Sound" by DerMeehdrescher / Meehdrescher Studios
+  https://opengameart.org/content/generic-v8-engine-sound
+  License: CC-BY-SA 4.0 http://creativecommons.org/licenses/by-sa/4.0/
+  ShareAlike applies to derivatives; review before commercial release.
+
+Apollo Intensa Emozione (V12)
+- "ferrari340america2.mp3" by enginemusic
+  https://freesound.org/people/enginemusic/sounds/43483/
+  License: CC BY 3.0 http://creativecommons.org/licenses/by/3.0/
+  Attribution required: enginemusic.
+  Late-1950s Ferrari 340 America 4-litre V12 revving.
+- Idle loop derived from the CC0 Lamborghini V12 recording above.

@@ -1,0 +1,30 @@
+# Signing keys and secrets — never commit
+*.keystore
+*.jks
+*.p12
+private/
+pass
+.env
+*.env
+credentials*
+
+# Build output
+build*/
+out/
+*.apk
+*.aab
+*.dex
+node_modules/
+
+# Binary game assets are distributed with releases, not in this repo (see ASSETS.md)
+assets/**/*.glb
+assets/**/*.gltf
+assets/**/*.bin
+assets/**/*.png
+assets/**/*.jpg
+assets/**/*.jpeg
+assets/**/*.webp
+assets/**/*.mp3
+assets/**/*.wav
+assets/**/*.bytes
+artwork.zip
